@@ -99,26 +99,28 @@ int main() {
         cout<<"}\n";
     }
     // Table formation
-    for(char row : order) {
-        for(char col : first[row]) {
-            if(col != '@') {
-                bool isSet = false;
-                for(auto str : grammar[row]) {
-                    if(str[0] == col) {
-                        table[{row, col}] = string(1, row) + "->" + str;
-                        isSet = true;
-                    }
-                }
-                if(!isSet)
-                    table[{row, col}] = string(1, row) + "->" + grammar[row][0];
+   for (auto rule : grammar) {
+        char A = rule.first;
+        for (auto prod : rule.second) {
+            // Step 1: add for FIRST(α)
+            set<char> firstSet;
+            if (isupper(prod[0])) firstSet = first[prod[0]];
+            else firstSet.insert(prod[0]);
+            
+            for (char x : firstSet) {
+                if (x != '@')
+                    table[{A, x}] = string(1, A) + "->" + prod;
             }
-        }
-        if(first[row].find('@') != first[row].end()) {
-            for(char col : follow[row]) {
-                table[{row, col}] = string(1, row) + "->@";
+
+            // Step 2: if epsilon in FIRST(α), add for FOLLOW(A)
+            if (firstSet.count('@')) {
+                for (char b : follow[A]) {
+                    table[{A, b}] = string(1, A) + "->@";
+                }
             }
         }
     }
+
     // Print table
     cout<<"_____Parse Table_____\n";
     vector<char> column = {'i', '+', '*', '(', ')', '$'};
